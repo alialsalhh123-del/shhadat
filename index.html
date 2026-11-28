@@ -1,0 +1,1684 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>صانع شهادات الشكر والتقدير - مدرسة ذات الصواري</title>
+
+  <!-- الخطوط العربية -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Almarai:wght@700;800&family=Amiri:wght@700&family=Aref+Ruqaa:wght@700&family=Cairo:wght@600;700;800;900&family=Changa:wght@600;700;800&family=El+Messiri:wght@600;700&family=Harmattan:wght@700&family=Lalezar&family=Marhey:wght@600;700&family=Noto+Kufi+Arabic:wght@600;700;800&family=Rakkas&family=Readex+Pro:wght@600;700&family=Reem+Kufi:wght@600;700&family=Tajawal:wght@500;700;800&display=swap" rel="stylesheet">
+
+  <!-- مكتبات التصدير PNG و PDF -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+  <style>
+    :root {
+      --navy-dark: #0c1d31;
+      --navy-mid: #16304c;
+      --gold-main: #c89d46;
+      --gold-light: #edd188;
+      --gold-dark: #8e6722;
+      --parchment-1: #fbf7ef;
+      --ui-bg: #0f172a;
+      --ui-text: #f8fafc;
+      --cert-font: 'Tajawal', sans-serif;
+      --title-font: 'Aref Ruqaa', serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Cairo', sans-serif;
+      background: radial-gradient(circle at top, #1b2a44 0%, #0b1120 100%);
+      color: var(--ui-text);
+      min-height: 100vh;
+      padding-top: 20px;
+      padding-bottom: 90px;
+    }
+
+    /* ================= زر القائمة الجانبية العائم (3 شخطات) ================= */
+    .menu-fab {
+      position: fixed;
+      top: 18px;
+      right: 18px;
+      z-index: 300;
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      border: 1.5px solid rgba(200, 157, 70, 0.6);
+      background: rgba(15, 23, 42, 0.92);
+      backdrop-filter: blur(10px);
+      color: var(--gold-light);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      transition: all 0.25s ease;
+    }
+
+    .menu-fab:hover {
+      background: #1e293b;
+      transform: scale(1.05);
+      border-color: var(--gold-light);
+    }
+
+    .menu-fab span {
+      width: 24px;
+      height: 2.8px;
+      background: var(--gold-light);
+      border-radius: 4px;
+      transition: all 0.25s ease;
+    }
+
+    .menu-fab-badge {
+      position: absolute;
+      top: -6px;
+      left: -6px;
+      background: linear-gradient(135deg, #dc2626, #991b1b);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      min-width: 22px;
+      height: 22px;
+      padding: 0 5px;
+      border-radius: 999px;
+      display: grid;
+      place-items: center;
+      border: 2px solid #0f172a;
+    }
+
+    /* ================= القائمة الجانبية (Sidebar Drawer) ================= */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.65);
+      backdrop-filter: blur(4px);
+      z-index: 400;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.28s ease;
+    }
+
+    .drawer-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .sidebar-drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      width: 340px;
+      max-width: 88vw;
+      height: 100vh;
+      background: linear-gradient(180deg, #0f172a 0%, #131f35 100%);
+      border-left: 1px solid rgba(200, 157, 70, 0.35);
+      z-index: 500;
+      transform: translateX(105%);
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+      display: flex;
+      flex-direction: column;
+      box-shadow: -12px 0 40px rgba(0, 0, 0, 0.55);
+    }
+
+    .sidebar-drawer.open {
+      transform: translateX(0);
+    }
+
+    .drawer-header {
+      padding: 18px 18px 14px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--gold-light), var(--gold-dark));
+      color: var(--navy-dark);
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      font-size: 15.5px;
+      font-weight: 800;
+      color: #fff;
+      line-height: 1.25;
+    }
+
+    .brand span {
+      font-size: 11.5px;
+      color: #94a3b8;
+      display: block;
+    }
+
+    .drawer-close {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      border: 1px solid #334155;
+      background: #1e293b;
+      color: #cbd5e1;
+      font-size: 17px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+    .drawer-close:hover { background: #334155; color: #fff; }
+
+    .drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .drawer-section {
+      background: rgba(30, 41, 59, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.15);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .drawer-section-title {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--gold-light);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field-group label {
+      font-size: 12px;
+      color: #cbd5e1;
+      font-weight: 700;
+    }
+
+    .select-font {
+      width: 100%;
+      background: #0f172a;
+      color: #fff;
+      border: 1px solid #334155;
+      border-radius: 9px;
+      padding: 8px 10px;
+      font-family: 'Cairo', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      outline: none;
+      cursor: pointer;
+    }
+    .select-font:focus { border-color: var(--gold-main); }
+
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-family: 'Cairo', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .btn-full { width: 100%; }
+    .btn:active { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .btn-pdf {
+      background: linear-gradient(135deg, #dc2626, #991b1b);
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(220, 38, 38, 0.35);
+    }
+    .btn-pdf:hover { filter: brightness(1.1); }
+
+    .btn-png {
+      background: linear-gradient(135deg, #059669, #047857);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(5, 150, 105, 0.3);
+    }
+    .btn-png:hover { filter: brightness(1.1); }
+
+    .btn-gold {
+      background: linear-gradient(135deg, var(--gold-light), var(--gold-main));
+      color: var(--navy-dark);
+      box-shadow: 0 4px 12px rgba(200, 157, 70, 0.3);
+    }
+    .btn-gold:hover { filter: brightness(1.06); }
+
+    .btn-ali {
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.38);
+    }
+    .btn-ali:hover { filter: brightness(1.1); }
+
+    .btn-secondary {
+      background: #1e293b;
+      color: #e2e8f0;
+      border: 1px solid #334155;
+    }
+    .btn-secondary:hover { background: #334155; }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.15);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+    }
+    .btn-danger:hover { background: rgba(239, 68, 68, 0.28); }
+
+    /* قائمة التنقل السريع بين الطلاب */
+    .quick-nav-list {
+      max-height: 210px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .quick-nav-item {
+      background: #0f172a;
+      border: 1px solid #26354d;
+      color: #e2e8f0;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-family: 'Cairo', sans-serif;
+      font-size: 12.5px;
+      font-weight: 700;
+      text-align: right;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: all 0.15s;
+    }
+    .quick-nav-item:hover {
+      border-color: var(--gold-main);
+      color: var(--gold-light);
+    }
+    .quick-nav-num {
+      background: rgba(200, 157, 70, 0.2);
+      color: var(--gold-light);
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 11px;
+    }
+
+    /* ================= حاوية الشهادات ================= */
+    .workspace {
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 0 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 32px;
+    }
+
+    .cert-wrapper {
+      background: rgba(30, 41, 59, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 18px;
+      padding: 14px 16px 16px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+      animation: fadeUp 0.3s ease;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .cert-header-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      padding-right: 54px; /* مسافة مريحة لزر القائمة على أول شهادة */
+      border-bottom: 1px solid rgba(148, 163, 184, 0.15);
+    }
+
+    .cert-badge {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--gold-light);
+    }
+
+    .cert-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .cert-stage {
+      width: 100%;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      border-radius: 8px;
+    }
+
+    /* ================= تصميم الشهادة الأصلي (1000 × 707) ================= */
+    .certificate {
+      width: 1000px;
+      height: 707px;
+      position: relative;
+      background: radial-gradient(circle at 50% 45%, #fdfaf3 0%, #f3e9d7 58%, #e4d4b7 100%);
+      overflow: hidden;
+      flex-shrink: 0;
+      transform-origin: top center;
+      font-family: var(--cert-font);
+      color: var(--navy-dark);
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.45);
+      user-select: none;
+    }
+
+    /* إطارات الشهادة باستخدام top/right/bottom/left لضمان التوافق التام مع التصدير */
+    .cert-frame-outer {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      bottom: 14px;
+      left: 14px;
+      border: 3px solid var(--gold-main);
+      border-radius: 4px;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .cert-frame-inner {
+      position: absolute;
+      top: 22px;
+      right: 22px;
+      bottom: 22px;
+      left: 22px;
+      border: 1.5px solid rgba(142, 103, 34, 0.7);
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .corner-svg {
+      position: absolute;
+      pointer-events: none;
+      z-index: 3;
+      display: block;
+    }
+    .corner-tl { top: 0; left: 0; width: 280px; height: 220px; }
+    .corner-bl { bottom: 0; left: 0; width: 250px; height: 240px; }
+    .corner-br { bottom: 0; right: 0; width: 260px; height: 250px; }
+
+    .medal-box {
+      position: absolute;
+      top: 72px;
+      left: 72px;
+      width: 150px;
+      height: 195px;
+      z-index: 5;
+      pointer-events: none;
+      display: block;
+    }
+
+    .school-logo-box {
+      position: absolute;
+      top: 34px;
+      right: 42px;
+      width: 185px;
+      text-align: center;
+      z-index: 5;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .school-logo-box .school-name {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--navy-dark);
+      margin-top: 2px;
+      line-height: 1.3;
+    }
+
+    .school-logo-box .school-motto {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #475569;
+    }
+
+    .cert-content {
+      position: relative;
+      z-index: 6;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 26px 85px 34px;
+      text-align: center;
+    }
+
+    .title-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      margin-top: 2px;
+      margin-bottom: 10px;
+    }
+
+    .title-text {
+      font-family: var(--title-font);
+      font-size: 72px;
+      font-weight: 700;
+      color: var(--navy-dark);
+      line-height: 1.2;
+      letter-spacing: 0 !important;
+      word-spacing: 4px;
+      font-feature-settings: "liga" 1, "calt" 1;
+      text-shadow: 0 2px 0 rgba(200, 157, 70, 0.35);
+      padding: 0 6px;
+      outline: none;
+      border-radius: 8px;
+    }
+
+    .title-ornament {
+      width: 42px;
+      height: 42px;
+      flex-shrink: 0;
+      display: block;
+    }
+
+    .intro-line {
+      font-size: 21px;
+      font-weight: 700;
+      color: var(--navy-dark);
+      line-height: 1.5;
+      margin-top: 2px;
+    }
+
+    .to-student-line {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--navy-dark);
+      margin-top: 2px;
+      margin-bottom: 12px;
+    }
+
+    .name-banner-wrap {
+      position: relative;
+      width: 560px;
+      height: 82px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 16px;
+    }
+
+    .name-banner {
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(180deg, #17304b 0%, #0d1f33 55%, #142a42 100%);
+      border: 3px solid var(--gold-main);
+      border-radius: 14px;
+      box-shadow:
+        0 0 0 3px var(--parchment-1),
+        0 0 0 5px var(--gold-dark),
+        0 8px 18px rgba(12, 29, 49, 0.28);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 36px;
+      position: relative;
+    }
+
+    .banner-ornament {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 48px;
+      height: 48px;
+      pointer-events: none;
+      display: block;
+    }
+    .banner-ornament.right { right: -24px; }
+    .banner-ornament.left { left: -24px; transform: translateY(-50%) scaleX(-1); }
+
+    .student-name-input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      outline: none;
+      text-align: center;
+      font-family: var(--cert-font);
+      font-size: 40px;
+      font-weight: 800;
+      letter-spacing: 0;
+      color: #f6e3b4;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+      caret-color: var(--gold-light);
+    }
+
+    .student-name-input::placeholder {
+      color: rgba(246, 227, 180, 0.38);
+      font-size: 27px;
+      font-weight: 600;
+    }
+
+    .body-text {
+      max-width: 710px;
+      font-size: 20.5px;
+      font-weight: 700;
+      line-height: 1.62;
+      color: #162638;
+      outline: none;
+      border-radius: 6px;
+      padding: 2px 6px;
+      transition: background 0.2s;
+    }
+
+    .body-text:focus,
+    .editable-field:focus,
+    .title-text:focus {
+      background: rgba(200, 157, 70, 0.16);
+      outline: 1px dashed var(--gold-dark);
+    }
+
+    .body-highlight {
+      margin-top: 8px;
+      font-size: 20.5px;
+      font-weight: 800;
+      color: var(--navy-dark);
+      line-height: 1.55;
+      max-width: 650px;
+    }
+
+    .mid-divider {
+      margin: 6px 0 2px;
+      width: 90px;
+      height: 18px;
+      display: block;
+    }
+
+    .wishes-line {
+      font-size: 18px;
+      font-weight: 700;
+      color: #24364a;
+      margin-bottom: 12px;
+    }
+
+    .signatures-row {
+      width: 74%;
+      margin-top: auto;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      padding: 0 20px;
+    }
+
+    .sig-box {
+      width: 240px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .sig-role {
+      font-size: 17px;
+      font-weight: 700;
+      color: #334155;
+      margin-bottom: 2px;
+    }
+
+    .sig-name {
+      font-size: 23px;
+      font-weight: 800;
+      color: var(--navy-dark);
+      margin-bottom: 6px;
+    }
+
+    .sig-line {
+      width: 220px;
+      height: 14px;
+      display: block;
+    }
+
+    .bottom-center-ornament {
+      position: absolute;
+      bottom: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 120px;
+      height: 44px;
+      z-index: 6;
+      pointer-events: none;
+      display: block;
+    }
+
+    /* ================= زر الإضافة (+) السفلي ================= */
+    .add-section {
+      max-width: 1060px;
+      margin: 30px auto 0;
+      padding: 0 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .btn-add-big {
+      width: 70px;
+      height: 70px;
+      border-radius: 50%;
+      border: 2px solid var(--gold-light);
+      background: linear-gradient(135deg, var(--gold-light), var(--gold-main));
+      color: var(--navy-dark);
+      font-size: 38px;
+      font-weight: 900;
+      line-height: 1;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 10px 28px rgba(200, 157, 70, 0.45);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .btn-add-big:hover {
+      transform: scale(1.08) rotate(90deg);
+      box-shadow: 0 14px 34px rgba(200, 157, 70, 0.65);
+    }
+
+    .add-hint {
+      font-size: 14px;
+      color: #cbd5e1;
+      font-weight: 600;
+    }
+
+    /* ================= النوافذ المنبثقة ================= */
+    .modal-overlay,
+    .progress-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.8);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 999;
+      padding: 16px;
+    }
+
+    .modal-overlay.active,
+    .progress-overlay.active { display: flex; }
+
+    .modal-box {
+      background: #1e293b;
+      border: 1px solid rgba(200, 157, 70, 0.4);
+      border-radius: 16px;
+      width: 100%;
+      max-width: 520px;
+      padding: 22px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+
+    .modal-box h2 {
+      font-size: 19px;
+      margin-bottom: 6px;
+      color: var(--gold-light);
+    }
+
+    .modal-box p {
+      font-size: 13.5px;
+      color: #94a3b8;
+      margin-bottom: 14px;
+    }
+
+    .modal-box textarea {
+      width: 100%;
+      height: 190px;
+      background: #0f172a;
+      color: #fff;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 12px;
+      font-family: 'Cairo', sans-serif;
+      font-size: 15px;
+      resize: vertical;
+      outline: none;
+    }
+
+    .modal-box textarea:focus { border-color: var(--gold-main); }
+
+    .modal-actions {
+      margin-top: 14px;
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    .progress-card {
+      background: #1e293b;
+      border: 1px solid rgba(200, 157, 70, 0.4);
+      border-radius: 16px;
+      padding: 26px;
+      width: 100%;
+      max-width: 400px;
+      text-align: center;
+    }
+
+    .progress-bar-bg {
+      width: 100%;
+      height: 12px;
+      background: #0f172a;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 16px 0 8px;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--gold-dark), var(--gold-light));
+      transition: width 0.2s ease;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(90px);
+      background: #0f172a;
+      color: #fff;
+      border: 1px solid var(--gold-main);
+      padding: 10px 20px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 700;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+      transition: transform 0.3s ease;
+      z-index: 1100;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+
+    /* حاوية التصوير المخفية */
+    #captureSandbox {
+      position: fixed;
+      left: -10000px;
+      top: 0;
+      width: 1000px;
+      height: 707px;
+      z-index: -1;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ================= زر 3 شخطات العائم في الزاوية ================= -->
+  <button class="menu-fab" onclick="toggleDrawer(true)" title="فتح القائمة والإعدادات">
+    <span></span>
+    <span></span>
+    <span></span>
+    <div class="menu-fab-badge" id="fabCount">1</div>
+  </button>
+
+  <!-- ================= خلفية القائمة الجانبية ================= -->
+  <div class="drawer-backdrop" id="drawerBackdrop" onclick="toggleDrawer(false)"></div>
+
+  <!-- ================= القائمة الجانبية (Sidebar) ================= -->
+  <aside class="sidebar-drawer" id="sidebarDrawer">
+    <div class="drawer-header">
+      <div class="brand">
+        <div class="brand-icon">🎓</div>
+        <div>
+          <h1>صانع شهادات الشكر والتقدير</h1>
+          <span>مدرسة ذات الصواري</span>
+        </div>
+      </div>
+      <button class="drawer-close" onclick="toggleDrawer(false)" title="إغلاق">✕</button>
+    </div>
+
+    <div class="drawer-body">
+      <!-- قسم الاستيراد والتصدير -->
+      <div class="drawer-section">
+        <div class="drawer-section-title">
+          <span>⚡ الإجراءات السريعة</span>
+          <span id="certCounter">عدد الشهادات: 1</span>
+        </div>
+
+        <button class="btn btn-ali btn-full" onclick="importAliNames()">
+          ⭐ استيراد الأسماء الخاصة بعلي (13)
+        </button>
+
+        <button class="btn btn-gold btn-full" onclick="openBulkModal()">
+          📋 إضافة قائمة أسماء جديدة
+        </button>
+
+        <button class="btn btn-pdf btn-full" onclick="exportAllToPDF()">
+          📄 حفظ الكل كـ ملف PDF
+        </button>
+
+        <button class="btn btn-secondary btn-full" onclick="syncFirstCertToAll()" title="ينسخ العنوان والنص والتواقيع من الشهادة الأولى إلى باقي الشهادات دون تغيير أسماء الطلاب">
+          🔁 تطبيق نصوص الشهادة 1 على الكل
+        </button>
+
+        <button class="btn btn-danger btn-full" onclick="clearAllConfirm()">
+          🗑️ مسح جميع الشهادات
+        </button>
+      </div>
+
+      <!-- قسم الخطوط -->
+      <div class="drawer-section">
+        <div class="drawer-section-title">
+          <span>✍️ إعدادات الخطوط</span>
+        </div>
+
+        <div class="field-group">
+          <label for="titleFontSelector">خط العنوان (شكر وتقدير):</label>
+          <select class="select-font" id="titleFontSelector">
+            <option value="'Aref Ruqaa', serif">عارف رقعة (رقعة أصيل)</option>
+            <option value="'Amiri', serif">الأميري (نسخ فخم)</option>
+            <option value="'Rakkas', serif">رقّاص (خطاط عريض)</option>
+            <option value="'Reem Kufi', sans-serif">ريم كوفي (كوفي فني)</option>
+            <option value="'El Messiri', sans-serif">المسيري (أنيق جداً)</option>
+            <option value="'Lalezar', sans-serif">لاله زار (بارز وقوي)</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label for="fontSelector">خط الكتابة واسم الطالب:</label>
+          <select class="select-font" id="fontSelector">
+            <option value="'Tajawal', sans-serif">Tajawal (ناعم ومرتب)</option>
+            <option value="'Cairo', sans-serif">Cairo (عصري متوازن)</option>
+            <option value="'El Messiri', sans-serif">El Messiri (فخم للشهادات)</option>
+            <option value="'Noto Kufi Arabic', sans-serif">Noto Kufi (كوفي رسمي)</option>
+            <option value="'Almarai', sans-serif">Almarai (واضح وأنيق)</option>
+            <option value="'Amiri', serif">Amiri (نسخ كلاسيكي)</option>
+            <option value="'Aref Ruqaa', serif">Aref Ruqaa (خط رقعة)</option>
+            <option value="'Readex Pro', sans-serif">Readex Pro (هندسي حديث)</option>
+            <option value="'Changa', sans-serif">Changa (عريض ومميز)</option>
+            <option value="'Harmattan', sans-serif">Harmattan (نسخ عربي أصيل)</option>
+            <option value="'Reem Kufi', sans-serif">Reem Kufi (كوفي فني)</option>
+            <option value="'Marhey', sans-serif">Marhey (حيوي ومرن)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- قسم التنقل السريع -->
+      <div class="drawer-section">
+        <div class="drawer-section-title">
+          <span>📑 التنقل السريع بين الشهادات</span>
+        </div>
+        <div class="quick-nav-list" id="quickNavList"></div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ================= منطقة الشهادات ================= -->
+  <main class="workspace" id="certificatesContainer"></main>
+
+  <!-- ================= زر الزائد (+) السفلي ================= -->
+  <div class="add-section">
+    <button class="btn-add-big" onclick="addCertificate()" title="إضافة شهادة جديدة">+</button>
+    <div class="add-hint">اضغط على (+) لإضافة شهادة طالب جديد أسفلها</div>
+  </div>
+
+  <!-- ================= نافذة استيراد قائمة أسماء ================= -->
+  <div class="modal-overlay" id="bulkModal">
+    <div class="modal-box">
+      <h2>📋 توليد شهادات دفعة واحدة</h2>
+      <p>الصق أسماء الطلاب هنا (كل اسم في سطر مستقل) وسيتم إنشاء شهادة جاهزة لكل طالب تلقائياً:</p>
+      <textarea id="bulkNamesInput" placeholder="محمد ليث حامد حسون&#10;محمد مصطفى جاموس&#10;شاكر محمود الدرنب"></textarea>
+      <div class="modal-actions">
+        <button class="btn btn-secondary" onclick="closeBulkModal()">إلغاء</button>
+        <button class="btn btn-gold" onclick="applyBulkNames()">✨ إنشاء الشهادات</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= شاشة التقدم ================= -->
+  <div class="progress-overlay" id="progressOverlay">
+    <div class="progress-card">
+      <h3 id="progressTitle" style="color: var(--gold-light); font-size: 18px;">جاري تجهيز ملف PDF...</h3>
+      <div class="progress-bar-bg">
+        <div class="progress-bar-fill" id="progressBar"></div>
+      </div>
+      <div id="progressText" style="font-size: 14px; color: #cbd5e1;">0%</div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <div id="captureSandbox"></div>
+
+  <script>
+    const STORAGE_KEY = 'zat_alsawari_certificates_v3';
+    const FONT_PREF_KEY = 'zat_alsawari_fonts_v3';
+
+    // الأسماء الـ 13 الخاصة بعلي
+    const ALI_PRESET_NAMES = [
+      'محمد ليث حامد حسون',
+      'محمد مصطفى جاموس',
+      'شاكر محمود الدرنب',
+      'طالب عبد العزيز بكور',
+      'يعقوب أحمد فنجان',
+      'يمان عبد الرزاق قجة',
+      'ياسر عبد السلام الشمالي',
+      'همام جهاد العموري',
+      'وسام زهير السعيد',
+      'يامن عبد القادر الضاهر',
+      'يامن أحمد الضحيك',
+      'عبد الله فايز قورلي',
+      'عبد الرحمن مدين العموري'
+    ];
+
+    const DEFAULT_TEXTS = {
+      male: {
+        toLine: 'إلى الطالب:',
+        body: 'تقديراً لحرصه على نظافة صفه ومدرسته، واهتمامه بالمحافظة على البيئة المدرسية، وتحليه بروح المسؤولية والسلوك الحضاري، وإسهامه في جعل مدرسته مكاناً نظيفاً وجميلاً يعكس الوعي والانتماء.',
+        highlight: 'فشكراً لك، فالمحافظة عنوان الوعي، والمحافظة على مدرستنا مسؤولية الجميع.'
+      },
+      female: {
+        toLine: 'إلى الطالبة:',
+        body: 'تقديراً لحرصها على نظافة صفها ومدرستها، واهتمامها بالمحافظة على البيئة المدرسية، وتحليها بروح المسؤولية والسلوك الحضاري، وإسهامها في جعل مدرستها مكاناً نظيفاً وجميلاً يعكس الوعي والانتماء.',
+        highlight: 'فشكراً لكِ، فالمحافظة عنوان الوعي، والمحافظة على مدرستنا مسؤولية الجميع.'
+      }
+    };
+
+    let certificates = [];
+
+    function init() {
+      const savedFonts = localStorage.getItem(FONT_PREF_KEY);
+      if (savedFonts) {
+        try {
+          const { bodyFont, titleFont } = JSON.parse(savedFonts);
+          if (bodyFont) {
+            document.documentElement.style.setProperty('--cert-font', bodyFont);
+            document.getElementById('fontSelector').value = bodyFont;
+          }
+          if (titleFont) {
+            document.documentElement.style.setProperty('--title-font', titleFont);
+            document.getElementById('titleFontSelector').value = titleFont;
+          }
+        } catch (e) {}
+      }
+
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        try {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            certificates = parsed;
+          }
+        } catch (e) {}
+      }
+
+      if (certificates.length === 0) {
+        certificates = [createDefaultCertData('')];
+      }
+
+      renderAll();
+      window.addEventListener('resize', scaleAllCertificates);
+
+      document.getElementById('fontSelector').addEventListener('change', (e) => {
+        document.documentElement.style.setProperty('--cert-font', e.target.value);
+        saveFontPrefs();
+        showToast('تم تغيير خط الكتابة ✨');
+      });
+
+      document.getElementById('titleFontSelector').addEventListener('change', (e) => {
+        document.documentElement.style.setProperty('--title-font', e.target.value);
+        saveFontPrefs();
+        showToast('تم تغيير خط العنوان ✨');
+      });
+
+      // إغلاق القائمة عند الضغط على زر Esc
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          toggleDrawer(false);
+          closeBulkModal();
+        }
+      });
+    }
+
+    function toggleDrawer(open) {
+      document.getElementById('sidebarDrawer').classList.toggle('open', open);
+      document.getElementById('drawerBackdrop').classList.toggle('open', open);
+    }
+
+    function saveFontPrefs() {
+      localStorage.setItem(FONT_PREF_KEY, JSON.stringify({
+        bodyFont: document.getElementById('fontSelector').value,
+        titleFont: document.getElementById('titleFontSelector').value
+      }));
+    }
+
+    function createDefaultCertData(name = '') {
+      return {
+        id: 'cert_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+        title: 'شكر وتقدير',
+        name: name,
+        gender: 'male',
+        toLine: DEFAULT_TEXTS.male.toLine,
+        body: DEFAULT_TEXTS.male.body,
+        highlight: DEFAULT_TEXTS.male.highlight,
+        wishes: 'مع أطيب الأمنيات بدوام التميز والنجاح.',
+        directorRole: 'المدير',
+        directorName: 'هيثم السعيد',
+        supervisorRole: 'الموجهة',
+        supervisorName: 'منال الضاهر الخطيب'
+      };
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(certificates));
+      document.getElementById('certCounter').textContent = `عدد الشهادات: ${certificates.length}`;
+      document.getElementById('fabCount').textContent = certificates.length;
+      renderQuickNav();
+    }
+
+    function renderQuickNav() {
+      const list = document.getElementById('quickNavList');
+      list.innerHTML = certificates.map((c, idx) => `
+        <button class="quick-nav-item" onclick="scrollToCert('${c.id}')">
+          <span>${escapeHTML(c.name.trim() || 'طالب بدون اسم')}</span>
+          <span class="quick-nav-num">${idx + 1}</span>
+        </button>
+      `).join('');
+    }
+
+    function scrollToCert(id) {
+      toggleDrawer(false);
+      const wrap = document.getElementById(`wrap_${id}`);
+      if (wrap) wrap.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    // زر استيراد الأسماء الـ 13 الخاصة بعلي
+    function importAliNames() {
+      if (certificates.length > 1 || (certificates.length === 1 && certificates[0].name.trim())) {
+        if (!confirm('سيتم استبدال الشهادات الحالية بأسماء علي الـ 13، هل تريد المتابعة؟')) return;
+      }
+      certificates = ALI_PRESET_NAMES.map(name => createDefaultCertData(name));
+      renderAll();
+      toggleDrawer(false);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      showToast('تم استيراد أسماء علي الـ 13 بنجاح ⭐');
+    }
+
+    // تعميم نصوص وتواقيع الشهادة الأولى على جميع الشهادات
+    function syncFirstCertToAll() {
+      if (certificates.length <= 1) {
+        showToast('توجد شهادة واحدة فقط حالياً');
+        return;
+      }
+      const base = certificates[0];
+      for (let i = 1; i < certificates.length; i++) {
+        certificates[i].title = base.title;
+        certificates[i].wishes = base.wishes;
+        certificates[i].directorRole = base.directorRole;
+        certificates[i].directorName = base.directorName;
+        certificates[i].supervisorRole = base.supervisorRole;
+        certificates[i].supervisorName = base.supervisorName;
+        if (certificates[i].gender === base.gender) {
+          certificates[i].toLine = base.toLine;
+          certificates[i].body = base.body;
+          certificates[i].highlight = base.highlight;
+        }
+      }
+      renderAll();
+      toggleDrawer(false);
+      showToast('تم تطبيق نصوص وتواقيع الشهادة الأولى على الكل 🔁');
+    }
+
+    function buildCertificateHTML(cert, index) {
+      return `
+        <section class="cert-wrapper" id="wrap_${cert.id}">
+          <div class="cert-header-bar">
+            <div class="cert-badge">
+              <span>📜 الشهادة رقم ${index + 1}</span>
+            </div>
+            <div class="cert-controls">
+              <button class="btn btn-secondary" onclick="toggleGender('${cert.id}')">
+                ${cert.gender === 'male' ? '👦 طالب (تبديل لطالبة)' : '👧 طالبة (تبديل لطالب)'}
+              </button>
+              <button class="btn btn-png" onclick="exportSinglePNG('${cert.id}')">
+                💾 حفظ ملف PNG
+              </button>
+              ${certificates.length > 1 ? `
+                <button class="btn btn-danger" onclick="deleteCertificate('${cert.id}')">
+                  ✖ حذف
+                </button>
+              ` : ''}
+            </div>
+          </div>
+
+          <div class="cert-stage">
+            <div class="certificate" id="${cert.id}">
+              <div class="cert-frame-outer"></div>
+              <div class="cert-frame-inner"></div>
+
+              <!-- زخرفة الزاوية العلوية اليسرى -->
+              <svg class="corner-svg corner-tl" xmlns="http://www.w3.org/2000/svg" width="280" height="220" viewBox="0 0 280 220" fill="none">
+                <defs>
+                  <linearGradient id="goldGrad_${cert.id}" x1="0" y1="0" x2="260" y2="200" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#f3dc98"/>
+                    <stop offset="50%" stop-color="#c89d46"/>
+                    <stop offset="100%" stop-color="#8b621e"/>
+                  </linearGradient>
+                </defs>
+                <path d="M0 0 H255 C170 28 92 92 0 195 Z" fill="#0d1f33"/>
+                <path d="M0 0 H220 C145 25 80 78 0 165 Z" fill="#17324f" opacity="0.85"/>
+                <path d="M265 0 C172 34 94 102 0 212" stroke="url(#goldGrad_${cert.id})" stroke-width="7"/>
+                <path d="M232 0 C150 32 82 90 0 180" stroke="#edd188" stroke-width="2"/>
+                <g fill="url(#goldGrad_${cert.id})" opacity="0.95">
+                  <ellipse cx="45" cy="36" rx="14" ry="5" transform="rotate(-35 45 36)"/>
+                  <ellipse cx="72" cy="24" rx="13" ry="4.5" transform="rotate(-15 72 24)"/>
+                  <ellipse cx="32" cy="64" rx="12" ry="4.5" transform="rotate(-55 32 64)"/>
+                  <ellipse cx="64" cy="54" rx="11" ry="4" transform="rotate(-28 64 54)"/>
+                  <circle cx="96" cy="18" r="3"/>
+                  <circle cx="24" cy="92" r="3"/>
+                </g>
+              </svg>
+
+              <!-- زخرفة الزاوية السفلية اليسرى مع الكتب -->
+              <svg class="corner-svg corner-bl" xmlns="http://www.w3.org/2000/svg" width="250" height="240" viewBox="0 0 250 240" fill="none">
+                <defs>
+                  <linearGradient id="goldGrad2_${cert.id}" x1="0" y1="240" x2="240" y2="60" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#f3dc98"/>
+                    <stop offset="50%" stop-color="#c89d46"/>
+                    <stop offset="100%" stop-color="#8b621e"/>
+                  </linearGradient>
+                </defs>
+                <path d="M0 240 H235 C145 215 72 155 0 65 Z" fill="#0d1f33"/>
+                <path d="M245 240 C150 212 76 150 0 54" stroke="url(#goldGrad2_${cert.id})" stroke-width="6"/>
+                <g transform="translate(8, 125)">
+                  <rect x="0" y="62" width="128" height="22" rx="3" fill="#132b45" stroke="#c89d46" stroke-width="1.5"/>
+                  <line x1="12" y1="73" x2="116" y2="73" stroke="#edd188" stroke-width="1"/>
+                  <rect x="6" y="40" width="114" height="21" rx="3" fill="#1b3a5c" stroke="#c89d46" stroke-width="1.5"/>
+                  <rect x="14" y="19" width="98" height="20" rx="3" fill="#0f2338" stroke="#edd188" stroke-width="1.5"/>
+                  <rect x="20" y="0" width="84" height="18" rx="3" fill="#1e4268" stroke="#c89d46" stroke-width="1.5"/>
+                </g>
+                <g fill="url(#goldGrad2_${cert.id})">
+                  <path d="M58 125 Q45 85 28 58" stroke="#c89d46" stroke-width="2" fill="none"/>
+                  <ellipse cx="42" cy="96" rx="11" ry="4" transform="rotate(-45 42 96)"/>
+                  <ellipse cx="56" cy="84" rx="10" ry="3.5" transform="rotate(20 56 84)"/>
+                  <ellipse cx="30" cy="68" rx="10" ry="3.5" transform="rotate(-65 30 68)"/>
+                  <ellipse cx="72" cy="108" rx="11" ry="4" transform="rotate(35 72 108)"/>
+                </g>
+              </svg>
+
+              <!-- زخرفة الزاوية السفلية اليمنى -->
+              <svg class="corner-svg corner-br" xmlns="http://www.w3.org/2000/svg" width="260" height="250" viewBox="0 0 260 250" fill="none">
+                <defs>
+                  <linearGradient id="goldGrad3_${cert.id}" x1="260" y1="250" x2="40" y2="60" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#f3dc98"/>
+                    <stop offset="50%" stop-color="#c89d46"/>
+                    <stop offset="100%" stop-color="#8b621e"/>
+                  </linearGradient>
+                </defs>
+                <path d="M260 250 H30 C125 225 196 155 260 55 Z" fill="#0d1f33"/>
+                <path d="M20 250 C120 222 192 150 260 44" stroke="url(#goldGrad3_${cert.id})" stroke-width="6"/>
+                <g fill="url(#goldGrad3_${cert.id})">
+                  <path d="M198 205 Q205 140 224 95" stroke="#c89d46" stroke-width="2" fill="none"/>
+                  <ellipse cx="200" cy="160" rx="12" ry="4.5" transform="rotate(-35 200 160)"/>
+                  <ellipse cx="222" cy="142" rx="11" ry="4" transform="rotate(35 222 142)"/>
+                  <ellipse cx="208" cy="122" rx="11" ry="4" transform="rotate(-45 208 122)"/>
+                  <ellipse cx="232" cy="105" rx="10" ry="3.5" transform="rotate(25 232 105)"/>
+                  <ellipse cx="176" cy="188" rx="12" ry="4.5" transform="rotate(-15 176 188)"/>
+                </g>
+              </svg>
+
+              <!-- وسام التفوق (بنجوم مرسومة كأشكال SVG نقية لضمان ظهورها دائماً) -->
+              <svg class="medal-box" xmlns="http://www.w3.org/2000/svg" width="150" height="195" viewBox="0 0 160 205" fill="none">
+                <defs>
+                  <radialGradient id="medalGrad_${cert.id}" cx="40%" cy="35%" r="65%">
+                    <stop offset="0%" stop-color="#fff0b8"/>
+                    <stop offset="55%" stop-color="#cfa349"/>
+                    <stop offset="100%" stop-color="#875f1a"/>
+                  </radialGradient>
+                </defs>
+                <polygon points="48,125 24,195 54,178 72,198 82,130" fill="#0d1f33" stroke="#c89d46" stroke-width="3"/>
+                <polygon points="112,125 136,195 106,178 88,198 78,130" fill="#0d1f33" stroke="#c89d46" stroke-width="3"/>
+                <circle cx="80" cy="76" r="60" fill="url(#medalGrad_${cert.id})" stroke="#8b621e" stroke-width="3"/>
+                <circle cx="80" cy="76" r="51" fill="none" stroke="#fff3c4" stroke-width="2" stroke-dasharray="5 3"/>
+                <circle cx="80" cy="76" r="42" fill="#f7e6b7" stroke="#b3842f" stroke-width="2"/>
+                <!-- 3 نجوم -->
+                <polygon points="80,45 82.2,50 87.5,50.5 83.5,54 84.7,59 80,56.3 75.3,59 76.5,54 72.5,50.5 77.8,50" fill="#0d1f33"/>
+                <polygon points="62,50 63.7,53.8 67.8,54.2 64.7,56.8 65.6,60.8 62,58.7 58.4,60.8 59.3,56.8 56.2,54.2 60.3,53.8" fill="#0d1f33"/>
+                <polygon points="98,50 99.7,53.8 103.8,54.2 100.7,56.8 101.6,60.8 98,58.7 94.4,60.8 95.3,56.8 92.2,54.2 96.3,53.8" fill="#0d1f33"/>
+                <!-- كتاب مفتوح -->
+                <path d="M56 72 Q68 67 80 75 Q92 67 104 72 V94 Q92 89 80 96 Q68 89 56 94 Z" fill="#132b45" stroke="#8b621e" stroke-width="1.5"/>
+                <line x1="80" y1="75" x2="80" y2="96" stroke="#edd188" stroke-width="1.5"/>
+              </svg>
+
+              <!-- شعار مدرسة ذات الصواري -->
+              <div class="school-logo-box">
+                <svg xmlns="http://www.w3.org/2000/svg" width="110" height="86" viewBox="0 0 120 96" fill="none">
+                  <path d="M62 8 L24 66 L62 66 Z" fill="#122942"/>
+                  <path d="M68 20 L68 66 L94 66 Z" fill="#334e68"/>
+                  <path d="M18 72 H102 L88 84 H32 Z" fill="#122942"/>
+                  <path d="M14 88 Q38 80 60 88 T106 88" stroke="#122942" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+                </svg>
+                <div class="school-name">مدرسة ذات الصواري</div>
+                <div class="school-motto">بالعلم .. نبني المستقبل</div>
+              </div>
+
+              <!-- المحتوى الرئيسي -->
+              <div class="cert-content">
+                <div class="title-row">
+                  <svg class="title-ornament" xmlns="http://www.w3.org/2000/svg" width="42" height="42" viewBox="0 0 50 50" fill="none">
+                    <path d="M25 4 L30 20 L46 25 L30 30 L25 46 L20 30 L4 25 L20 20 Z" fill="#c89d46"/>
+                    <circle cx="25" cy="25" r="5" fill="#fbf7ef"/>
+                  </svg>
+                  <div class="title-text" contenteditable="true"
+                       oninput="updateField('${cert.id}', 'title', this.innerText)">${escapeHTML(cert.title || 'شكر وتقدير')}</div>
+                  <svg class="title-ornament" xmlns="http://www.w3.org/2000/svg" width="42" height="42" viewBox="0 0 50 50" fill="none">
+                    <path d="M25 4 L30 20 L46 25 L30 30 L25 46 L20 30 L4 25 L20 20 Z" fill="#c89d46"/>
+                    <circle cx="25" cy="25" r="5" fill="#fbf7ef"/>
+                  </svg>
+                </div>
+
+                <div class="intro-line">تتقدم إدارة مدرسة ذات الصواري بخالص الشكر والتقدير</div>
+                <div class="to-student-line editable-field" contenteditable="true"
+                     oninput="updateField('${cert.id}', 'toLine', this.innerText)">${escapeHTML(cert.toLine)}</div>
+
+                <div class="name-banner-wrap">
+                  <div class="name-banner">
+                    <svg class="banner-ornament right" xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 50 50" fill="none">
+                      <path d="M25 6 L32 20 L46 25 L32 30 L25 44 L18 30 L4 25 L18 20 Z" fill="#c89d46" stroke="#0d1f33" stroke-width="2"/>
+                    </svg>
+                    <input
+                      type="text"
+                      class="student-name-input"
+                      value="${escapeAttr(cert.name)}"
+                      placeholder="اكتب اسم الطالب هنا..."
+                      oninput="onNameChange('${cert.id}', this)"
+                    />
+                    <svg class="banner-ornament left" xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 50 50" fill="none">
+                      <path d="M25 6 L32 20 L46 25 L32 30 L25 44 L18 30 L4 25 L18 20 Z" fill="#c89d46" stroke="#0d1f33" stroke-width="2"/>
+                    </svg>
+                  </div>
+                </div>
+
+                <div class="body-text" contenteditable="true"
+                     oninput="updateField('${cert.id}', 'body', this.innerText)">${escapeHTML(cert.body)}</div>
+
+                <div class="body-highlight editable-field" contenteditable="true"
+                     oninput="updateField('${cert.id}', 'highlight', this.innerText)">${escapeHTML(cert.highlight)}</div>
+
+                <svg class="mid-divider" xmlns="http://www.w3.org/2000/svg" width="90" height="18" viewBox="0 0 100 20" fill="none">
+                  <line x1="5" y1="10" x2="36" y2="10" stroke="#c89d46" stroke-width="1.5"/>
+                  <path d="M50 2 L54 10 L50 18 L46 10 Z" fill="#8e6722"/>
+                  <line x1="64" y1="10" x2="95" y2="10" stroke="#c89d46" stroke-width="1.5"/>
+                </svg>
+
+                <div class="wishes-line editable-field" contenteditable="true"
+                     oninput="updateField('${cert.id}', 'wishes', this.innerText)">${escapeHTML(cert.wishes)}</div>
+
+                <div class="signatures-row">
+                  <div class="sig-box">
+                    <div class="sig-role editable-field" contenteditable="true"
+                         oninput="updateField('${cert.id}', 'directorRole', this.innerText)">${escapeHTML(cert.directorRole)}</div>
+                    <div class="sig-name editable-field" contenteditable="true"
+                         oninput="updateField('${cert.id}', 'directorName', this.innerText)">${escapeHTML(cert.directorName)}</div>
+                    <svg class="sig-line" xmlns="http://www.w3.org/2000/svg" width="220" height="14" viewBox="0 0 220 14" fill="none">
+                      <line x1="8" y1="7" x2="88" y2="7" stroke="#c89d46" stroke-width="1.5"/>
+                      <circle cx="110" cy="7" r="4" fill="#c89d46"/>
+                      <circle cx="98" cy="7" r="2.2" fill="#8e6722"/>
+                      <circle cx="122" cy="7" r="2.2" fill="#8e6722"/>
+                      <line x1="132" y1="7" x2="212" y2="7" stroke="#c89d46" stroke-width="1.5"/>
+                    </svg>
+                  </div>
+
+                  <div class="sig-box">
+                    <div class="sig-role editable-field" contenteditable="true"
+                         oninput="updateField('${cert.id}', 'supervisorRole', this.innerText)">${escapeHTML(cert.supervisorRole)}</div>
+                    <div class="sig-name editable-field" contenteditable="true"
+                         oninput="updateField('${cert.id}', 'supervisorName', this.innerText)">${escapeHTML(cert.supervisorName)}</div>
+                    <svg class="sig-line" xmlns="http://www.w3.org/2000/svg" width="220" height="14" viewBox="0 0 220 14" fill="none">
+                      <line x1="8" y1="7" x2="88" y2="7" stroke="#c89d46" stroke-width="1.5"/>
+                      <circle cx="110" cy="7" r="4" fill="#c89d46"/>
+                      <circle cx="98" cy="7" r="2.2" fill="#8e6722"/>
+                      <circle cx="122" cy="7" r="2.2" fill="#8e6722"/>
+                      <line x1="132" y1="7" x2="212" y2="7" stroke="#c89d46" stroke-width="1.5"/>
+                    </svg>
+                  </div>
+                </div>
+              </div>
+
+              <svg class="bottom-center-ornament" xmlns="http://www.w3.org/2000/svg" width="120" height="44" viewBox="0 0 120 44" fill="none">
+                <path d="M60 6 L68 20 L84 22 L68 26 L60 40 L52 26 L36 22 L52 20 Z" fill="#c89d46" stroke="#8e6722" stroke-width="1.5"/>
+                <circle cx="60" cy="22" r="4" fill="#0d1f33"/>
+              </svg>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function renderAll() {
+      const container = document.getElementById('certificatesContainer');
+      container.innerHTML = certificates.map((cert, i) => buildCertificateHTML(cert, i)).join('');
+      saveState();
+
+      certificates.forEach(c => {
+        const input = document.querySelector(`#${c.id} .student-name-input`);
+        if (input) autoFitNameFont(input);
+      });
+
+      scaleAllCertificates();
+    }
+
+    function scaleAllCertificates() {
+      document.querySelectorAll('.cert-stage').forEach(stage => {
+        const certEl = stage.querySelector('.certificate');
+        const availableWidth = stage.clientWidth;
+        const scale = Math.min(1, availableWidth / 1000);
+        certEl.style.transform = `scale(${scale})`;
+        stage.style.height = `${707 * scale}px`;
+      });
+    }
+
+    function onNameChange(id, inputEl) {
+      const cert = certificates.find(c => c.id === id);
+      if (!cert) return;
+      cert.name = inputEl.value;
+      autoFitNameFont(inputEl);
+      saveState();
+    }
+
+    function autoFitNameFont(inputEl) {
+      const len = inputEl.value.trim().length;
+      if (len > 30) inputEl.style.fontSize = '26px';
+      else if (len > 24) inputEl.style.fontSize = '31px';
+      else if (len > 18) inputEl.style.fontSize = '36px';
+      else inputEl.style.fontSize = '40px';
+    }
+
+    function updateField(id, field, value) {
+      const cert = certificates.find(c => c.id === id);
+      if (!cert) return;
+      cert[field] = value;
+      saveState();
+    }
+
+    function toggleGender(id) {
+      const cert = certificates.find(c => c.id === id);
+      if (!cert) return;
+      const next = cert.gender === 'male' ? 'female' : 'male';
+      cert.gender = next;
+      cert.toLine = DEFAULT_TEXTS[next].toLine;
+      cert.body = DEFAULT_TEXTS[next].body;
+      cert.highlight = DEFAULT_TEXTS[next].highlight;
+      renderAll();
+      showToast(next === 'female' ? 'تم التبديل إلى صيغة الطالبة 👧' : 'تم التبديل إلى صيغة الطالب 👦');
+    }
+
+    function addCertificate() {
+      const newCert = createDefaultCertData('');
+      certificates.push(newCert);
+      renderAll();
+      const wrap = document.getElementById(`wrap_${newCert.id}`);
+      if (wrap) {
+        wrap.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        setTimeout(() => {
+          const inp = wrap.querySelector('.student-name-input');
+          if (inp) inp.focus();
+        }, 350);
+      }
+      showToast('تمت إضافة شهادة جديدة ✅');
+    }
+
+    function deleteCertificate(id) {
+      if (certificates.length <= 1) return;
+      certificates = certificates.filter(c => c.id !== id);
+      renderAll();
+      showToast('تم حذف الشهادة');
+    }
+
+    function clearAllConfirm() {
+      if (!confirm('هل تريد مسح جميع الشهادات والبدء بشهادة واحدة فارغة؟')) return;
+      certificates = [createDefaultCertData('')];
+      renderAll();
+      toggleDrawer(false);
+      showToast('تمت إعادة الضبط ✨');
+    }
+
+    function openBulkModal() {
+      toggleDrawer(false);
+      document.getElementById('bulkModal').classList.add('active');
+      document.getElementById('bulkNamesInput').focus();
+    }
+
+    function closeBulkModal() {
+      document.getElementById('bulkModal').classList.remove('active');
+    }
+
+    function applyBulkNames() {
+      const raw = document.getElementById('bulkNamesInput').value;
+      const names = raw.split('\n').map(n => n.trim()).filter(Boolean);
+      if (names.length === 0) {
+        showToast('اكتب اسماً واحداً على الأقل');
+        return;
+      }
+
+      if (certificates.length === 1 && !certificates[0].name.trim()) {
+        certificates = names.map(n => createDefaultCertData(n));
+      } else {
+        names.forEach(n => certificates.push(createDefaultCertData(n)));
+      }
+
+      document.getElementById('bulkNamesInput').value = '';
+      closeBulkModal();
+      renderAll();
+      showToast(`تم إنشاء ${names.length} شهادة بنجاح 🎉`);
+    }
+
+    // ================= تحويل جميع عناصر SVG إلى صور نقية قبل التصوير =================
+    // هذا يضمن حفظ الزوايا والإطار والوسام والكتب والتدرجات الذهبية 100% كما هي
+    async function rasterizeSVGsInside(rootEl) {
+      const svgs = Array.from(rootEl.querySelectorAll('svg'));
+      const serializer = new XMLSerializer();
+
+      await Promise.all(svgs.map(svg => new Promise((resolve) => {
+        const rect = svg.getBoundingClientRect();
+        const w = Math.round(rect.width) || Number(svg.getAttribute('width')) || 100;
+        const h = Math.round(rect.height) || Number(svg.getAttribute('height')) || 100;
+
+        svg.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+        svg.setAttribute('width', w);
+        svg.setAttribute('height', h);
+
+        const svgText = serializer.serializeToString(svg);
+        const img = document.createElement('img');
+        img.className = svg.getAttribute('class') || '';
+        img.style.width = w + 'px';
+        img.style.height = h + 'px';
+        img.style.display = 'block';
+
+        img.onload = () => {
+          svg.replaceWith(img);
+          resolve();
+        };
+        img.onerror = () => resolve();
+        img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgText);
+      })));
+    }
+
+    async function renderCertificateToCanvas(certId) {
+      await document.fonts.ready;
+      const original = document.getElementById(certId);
+      const sandbox = document.getElementById('captureSandbox');
+      sandbox.innerHTML = '';
+
+      const clone = original.cloneNode(true);
+      clone.style.transform = 'none';
+      clone.style.boxShadow = 'none';
+
+      // تحويل خانة الإدخال إلى نص مطابق
+      const origInput = original.querySelector('.student-name-input');
+      const cloneInput = clone.querySelector('.student-name-input');
+      const nameDiv = document.createElement('div');
+      nameDiv.textContent = origInput.value.trim() || '';
+      nameDiv.style.cssText = `
+        width: 100%;
+        text-align: center;
+        font-family: ${getComputedStyle(origInput).fontFamily};
+        font-size: ${getComputedStyle(origInput).fontSize};
+        font-weight: 800;
+        letter-spacing: 0;
+        color: #f6e3b4;
+        text-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+        line-height: 1.25;
+      `;
+      cloneInput.replaceWith(nameDiv);
+
+      sandbox.appendChild(clone);
+
+      // تحويل جميع زخارف SVG لصور قبل الالتقاط
+      await rasterizeSVGsInside(clone);
+
+      const canvas = await html2canvas(clone, {
+        scale: 2,
+        useCORS: true,
+        allowTaint: true,
+        backgroundColor: '#f3e9d7',
+        width: 1000,
+        height: 707
+      });
+
+      sandbox.innerHTML = '';
+      return canvas;
+    }
+
+    async function exportSinglePNG(certId) {
+      const cert = certificates.find(c => c.id === certId);
+      showToast('جاري حفظ الصورة بجودة عالية مع كامل الإطار...');
+      try {
+        const canvas = await renderCertificateToCanvas(certId);
+        const link = document.createElement('a');
+        const safeName = (cert?.name || 'طالب').trim().replace(/[\\/:*?"<>|]/g, '_');
+        link.download = `شهادة_${safeName}.png`;
+        link.href = canvas.toDataURL('image/png', 1.0);
+        link.click();
+        showToast('تم حفظ ملف PNG مطابق 100% ✅');
+      } catch (err) {
+        console.error(err);
+        showToast('حدث خطأ أثناء حفظ الصورة ❌');
+      }
+    }
+
+    async function exportAllToPDF() {
+      if (certificates.length === 0) return;
+      toggleDrawer(false);
+
+      const overlay = document.getElementById('progressOverlay');
+      const bar = document.getElementById('progressBar');
+      const text = document.getElementById('progressText');
+      const title = document.getElementById('progressTitle');
+
+      overlay.classList.add('active');
+      bar.style.width = '0%';
+      text.textContent = '0%';
+      title.textContent = `جاري تجهيز ${certificates.length} شهادة في ملف PDF...`;
+
+      try {
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF({
+          orientation: 'landscape',
+          unit: 'mm',
+          format: 'a4'
+        });
+
+        const pageW = pdf.internal.pageSize.getWidth();
+        const pageH = pdf.internal.pageSize.getHeight();
+
+        for (let i = 0; i < certificates.length; i++) {
+          const canvas = await renderCertificateToCanvas(certificates[i].id);
+          const imgData = canvas.toDataURL('image/jpeg', 0.96);
+
+          if (i > 0) pdf.addPage();
+          pdf.addImage(imgData, 'JPEG', 0, 0, pageW, pageH);
+
+          const percent = Math.round(((i + 1) / certificates.length) * 100);
+          bar.style.width = `${percent}%`;
+          text.textContent = `${percent}% (${i + 1} من ${certificates.length})`;
+        }
+
+        pdf.save(`شهادات_مدرسة_ذات_الصواري_${certificates.length}.pdf`);
+        showToast('تم حفظ ملف PDF لجميع الشهادات بنجاح 🎉');
+      } catch (err) {
+        console.error(err);
+        showToast('حدث خطأ أثناء إنشاء ملف PDF ❌');
+      } finally {
+        setTimeout(() => overlay.classList.remove('active'), 400);
+      }
+    }
+
+    function escapeHTML(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    function escapeAttr(str) {
+      return String(str).replace(/"/g, '&quot;');
+    }
+
+    let toastTimer;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+    }
+
+    init();
+  </script>
+</body>
+</html>
